@@ -1,65 +1,104 @@
-import Image from "next/image";
+'use client';
 
+import { useState } from 'react';
+import { TokenList } from '@/components/organisms/TokenList';
+import { TokenDetailsPanel } from '@/components/organisms/TokenDetailsPanel';
+import { Button } from '@/components/atoms/Button';
+import type { Token } from '@/types';
+
+/**
+ * Home Page - Token Trading Dashboard
+ * Demonstrates all architectural patterns and components
+ */
 export default function Home() {
+  const [selectedToken, setSelectedToken] = useState<Token | null>(null);
+  const [isDetailsPanelOpen, setIsDetailsPanelOpen] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<Token['status'][] | undefined>(undefined);
+
+  const handleTokenSelect = (token: Token) => {
+    setSelectedToken(token);
+    setIsDetailsPanelOpen(true);
+  };
+
+  const handleFilterChange = (status: Token['status']) => {
+    setStatusFilter((prev) => {
+      if (!prev) return [status];
+      if (prev.includes(status)) {
+        return prev.filter((s) => s !== status);
+      }
+      return [...prev, status];
+    });
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className="min-h-screen bg-white">
+      {/* Header */}
+      <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/80 backdrop-blur supports-[backdrop-filter]:bg-white/60">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between py-4">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900 bg-black">Eterna</h1>
+              <p className="text-sm text-gray-600">Token Trading Dashboard</p>
+            </div>
+            <div className="flex items-center gap-2 text-sm">
+              <span className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
+              <span className="text-gray-600">Connected</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        {/* Filter Section */}
+        <div className="mb-8 flex flex-wrap gap-2">
+          <span className="text-sm font-medium text-gray-700">Filter by status:</span>
+          <Button
+            variant={statusFilter?.includes('new-pair') ? 'primary' : 'secondary'}
+            size="sm"
+            onClick={() => handleFilterChange('new-pair')}
+          >
+            New Pair
+          </Button>
+          <Button
+            variant={statusFilter?.includes('final-stretch') ? 'primary' : 'secondary'}
+            size="sm"
+            onClick={() => handleFilterChange('final-stretch')}
+          >
+            Final Stretch
+          </Button>
+          <Button
+            variant={statusFilter?.includes('migrated') ? 'primary' : 'secondary'}
+            size="sm"
+            onClick={() => handleFilterChange('migrated')}
+          >
+            Migrated
+          </Button>
+          {statusFilter && statusFilter.length > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setStatusFilter(undefined)}
+            >
+              Clear Filters
+            </Button>
+          )}
+        </div>
+
+        {/* Token List */}
+        <TokenList
+          statusFilter={statusFilter}
+          onTokenSelect={handleTokenSelect}
+          className="mb-8"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </div>
+
+      {/* Token Details Modal */}
+      <TokenDetailsPanel
+        token={selectedToken}
+        isOpen={isDetailsPanelOpen}
+        onClose={() => setIsDetailsPanelOpen(false)}
+      />
+    </main>
   );
 }
